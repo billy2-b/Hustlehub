@@ -951,6 +951,102 @@ updatePremiumPriceVisibility();
   }
 
   // ==========================================
+  // 13A. READ-ONLY PAYMENT CALLBACK REVIEW
+  // ==========================================
+
+  async function loadPaymentReviews() {
+    const list = $("paymentReviewsList");
+
+    if (!list || currentProfile?.role !== "admin") return;
+
+    list.textContent = "Loading callback records...";
+    showMessage("paymentReviewMessage", "");
+
+    try {
+      const { data, error } = await client.functions.invoke(
+        "admin-payment-review",
+        { method: "GET" }
+      );
+
+      if (error) throw error;
+
+      if (!data?.success) {
+        throw new Error(data?.error || "Could not load records.");
+      }
+
+      list.replaceChildren();
+
+      if (!data.records || data.records.length === 0) {
+        list.textContent = "No callback records found.";
+        return;
+      }
+
+      data.records.forEach((record) => {
+        const card = document.createElement("article");
+        card.className = "job-card";
+
+        const heading = document.createElement("h4");
+        heading.textContent = "Callback review record";
+
+        const status = document.createElement("p");
+        status.textContent =
+          "Processing status: " + (record.processing_status || "Unknown");
+
+        const checkout = document.createElement("p");
+        checkout.textContent =
+          "Checkout reference: " + (record.checkout_request_id || "Not available");
+
+        const merchant = document.createElement("p");
+        merchant.textContent =
+          "Merchant reference: " + (record.merchant_request_id || "Not available");
+
+        const received = document.createElement("p");
+        received.textContent =
+          "Received: " + (record.received_at
+            ? new Date(record.received_at).toLocaleString()
+            : "Not available");
+
+        const reviewNote = document.createElement("p");
+        reviewNote.textContent =
+          "Review note: " + (record.review_note || "None");
+
+        card.append(
+          heading,
+          status,
+          checkout,
+          merchant,
+          received,
+          reviewNote
+        );
+
+        list.appendChild(card);
+      });
+
+      showMessage(
+        "paymentReviewMessage",
+        "Loaded " + data.records.length + " callback record(s)."
+      );
+
+    } catch (error) {
+      console.error("Payment review loading error:", error);
+      list.textContent = "Unable to load callback records.";
+      showMessage(
+        "paymentReviewMessage",
+        error.message || "Please try again later.",
+        true
+      );
+    }
+  }
+
+  const refreshPaymentReviewsButton = $("refreshPaymentReviews");
+
+  if (refreshPaymentReviewsButton) {
+    refreshPaymentReviewsButton.addEventListener("click", () => {
+      loadPaymentReviews();
+    });
+  }
+
+  // ==========================================
   // 14. LOAD WALLET INFORMATION
   // ==========================================
 
