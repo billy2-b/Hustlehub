@@ -807,6 +807,36 @@
               Your job listings will appear here.
             </div>
           </section>
+          
+          <!-- READ-ONLY PAYMENT REVIEW -->
+          <section class="card">
+            <div class="section-heading">
+              <h3>Payment callback review</h3>
+              <button
+                id="refreshPaymentReviews"
+                class="btn btn-secondary"
+                type="button"
+              >
+                Refresh records
+              </button>
+            </div>
+
+            <p class="muted">
+              View callback records for manual reconciliation.
+              This panel does not approve payments or credit wallets.
+            </p>
+
+            <p
+              id="paymentReviewMessage"
+              class="message"
+              role="status"
+              aria-live="polite"
+            ></p>
+
+            <div id="paymentReviewsList" aria-live="polite">
+              Select Refresh records to load callback records.
+            </div>
+          </section>
         </section>
       </section>
 
