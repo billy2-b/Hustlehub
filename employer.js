@@ -82,6 +82,8 @@
       }
       status.textContent = data.message +
         " Your job will be published after payment is verified.";
+            draft = null;
+      form.reset();
     } catch (error) {
       status.textContent = error.message;
     } finally {
