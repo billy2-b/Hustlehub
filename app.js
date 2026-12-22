@@ -567,8 +567,14 @@ if (isAdmin) {
   await loadAdminJobs();
 }
 
-await loadJobs();
-await loadWallet();
+const canAccessMemberFeatures =
+  currentProfile?.role === "admin" ||
+  currentProfile?.is_activated === true;
+
+if (canAccessMemberFeatures) {
+  await loadJobs();
+  await loadWallet();
+}
 
 showPage("homeDashboard");
 }
@@ -577,25 +583,49 @@ showPage("homeDashboard");
   // 10. PAGE NAVIGATION
   // ==========================================
 
-  function showPage(targetId) {
-    const memberPages = [
-      "homeDashboard",
-      "walletSection",
-      "jobs",
-      "supportSection"
-    ];
+ function showPage(targetId) {
+  const isAdmin = currentProfile?.role === "admin";
+  const isActivated = currentProfile?.is_activated === true;
 
-    memberPages.forEach((id) => {
-      setHidden(id, id !== targetId);
-    });
+  const lockedPages = [
+    "walletSection",
+    "jobs",
+    "supportSection"
+  ];
 
-    document.querySelectorAll(".nav-item").forEach((button) => {
-      const active = button.dataset.target === targetId;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-current", active ? "page" : "false");
-    });
+  if (!isAdmin && !isActivated &&
+      lockedPages.includes(targetId)) {
+
+    targetId = "homeDashboard";
+
+    showMessage(
+      "activationPaymentMessage",
+      "Please activate your account to access this feature.",
+      true
+    );
   }
 
+  const memberPages = [
+    "homeDashboard",
+    "walletSection",
+    "jobs",
+    "supportSection"
+  ];
+
+  memberPages.forEach((id) => {
+    setHidden(id, id !== targetId);
+  });
+
+  document.querySelectorAll(".nav-item").forEach((button) => {
+    const active = button.dataset.target === targetId;
+
+    button.classList.toggle("active", active);
+    button.setAttribute(
+      "aria-current",
+      active ? "page" : "false"
+    );
+  });
+}
   document.querySelectorAll(".nav-item").forEach((button) => {
     button.addEventListener("click", () => {
       if (!currentUser) return;
@@ -626,8 +656,16 @@ async function loadJobs() {
 
   if (!list) return;
 
-  list.textContent = "Loading opportunities...";
+  if (
+    currentProfile?.role !== "admin" &&
+    currentProfile?.is_activated !== true
+  ) {
+    list.textContent =
+      "Please activate your account to access job opportunities.";
+    return;
+  }
 
+  list.textContent = "Loading opportunities...";
   const { data: jobs, error } = await client.rpc("get_visible_jobs");
 
   if (error) {
@@ -1050,12 +1088,24 @@ updatePremiumPriceVisibility();
   // 14. LOAD WALLET INFORMATION
   // ==========================================
 
-  async function loadWallet() {
-    if (!currentUser) return;
+async function loadWallet() {
+  if (!currentUser) return;
 
-    showMessage("walletMessage", "Loading wallet...");
+  if (
+    currentProfile?.role !== "admin" &&
+    currentProfile?.is_activated !== true
+  ) {
+    showMessage(
+      "walletMessage",
+      "Please activate your account to access your wallet.",
+      true
+    );
+    return;
+  }
 
-    try {
+  showMessage("walletMessage", "Loading wallet...");
+
+  try {
       const { data: wallet, error: walletError } = await client
         .from("wallets")
         .select("*")
