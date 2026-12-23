@@ -10,7 +10,8 @@
   section.className = "activation-card";
   section.innerHTML = `
     <h3>Employers: post a job</h3>
-    <p>Posting is paid. We review each job before it is published.</p>
+   <p>Posting costs KSh 200. We review each job after payment, usually within
+24 hours. If we reject it, we refund the KSh 200.</p>
     <form>
       <label>Job title <input name="title" required maxlength="120"></label>
       <label>Company <input name="company" required maxlength="120"></label>
