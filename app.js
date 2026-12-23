@@ -417,12 +417,15 @@ console.log("HUSTLEHUB CLIENT EXPOSED:", !!window.hustlehubClient);
 
   
   
-   // JOB SEEKERS HAVE FREE ACCESS
+// JOB SEEKERS HAVE FREE ACCESS
 const activationPanel = $("hustlehubActivationPanel");
 
 if (activationPanel) {
   activationPanel.remove();
 }
+
+// CHECK ADMIN ROLE
+const isAdmin = currentProfile?.role === "admin";
 
 setHidden("adminSection", !isAdmin);
 
@@ -435,12 +438,12 @@ if (isAdmin) {
   await loadAdminJobs();
 }
 
+// ALL JOB SEEKERS HAVE FREE ACCESS
 await loadJobs();
 await loadWallet();
 
 showPage("homeDashboard");
 }
-
   // ==========================================
   // 10. PAGE NAVIGATION
   // ==========================================
