@@ -22,7 +22,7 @@
 
   // ---- Job seeker ----
   const seeker = card(`
-    <h3>CV review (optional): KSh 200</h3>
+    <h3>CV review (optional): KSh 100</h3>
     <p>Get written feedback within 5 days. All jobs are free to view and
       apply for. A review does not guarantee or improve your chance of being
       hired by any listed employer. Leave out ID numbers.</p>
@@ -33,7 +33,7 @@
       <label>M-Pesa number
         <input name="phone" required placeholder="0712345678" maxlength="10">
       </label>
-      <button type="submit">Pay KSh 200 for review</button>
+      <button type="submit">Pay KSh 100 for review</button>
       <p role="status"></p>
     </form>
     <button type="button">Show my reviews</button>
