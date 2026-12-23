@@ -435,14 +435,8 @@ if (isAdmin) {
   await loadAdminJobs();
 }
 
-const canAccessMemberFeatures =
-  currentProfile?.role === "admin" ||
-  currentProfile?.is_activated === true;
-
-if (canAccessMemberFeatures) {
-  await loadJobs();
-  await loadWallet();
-}
+await loadJobs();
+await loadWallet();
 
 showPage("homeDashboard");
 }
@@ -452,26 +446,7 @@ showPage("homeDashboard");
   // ==========================================
 
  function showPage(targetId) {
-  const isAdmin = currentProfile?.role === "admin";
-  const isActivated = currentProfile?.is_activated === true;
 
-  const lockedPages = [
-    "walletSection",
-    "jobs",
-    "supportSection"
-  ];
-
-  if (!isAdmin && !isActivated &&
-      lockedPages.includes(targetId)) {
-
-    targetId = "homeDashboard";
-
-    showMessage(
-      "activationPaymentMessage",
-      "Please activate your account to access this feature.",
-      true
-    );
-  }
 
   const memberPages = [
     "homeDashboard",
@@ -524,14 +499,6 @@ async function loadJobs() {
 
   if (!list) return;
 
-  if (
-    currentProfile?.role !== "admin" &&
-    currentProfile?.is_activated !== true
-  ) {
-    list.textContent =
-      "Please activate your account to access job opportunities.";
-    return;
-  }
 
   list.textContent = "Loading opportunities...";
   const { data: jobs, error } = await client.rpc("get_visible_jobs");
@@ -959,17 +926,6 @@ updatePremiumPriceVisibility();
 async function loadWallet() {
   if (!currentUser) return;
 
-  if (
-    currentProfile?.role !== "admin" &&
-    currentProfile?.is_activated !== true
-  ) {
-    showMessage(
-      "walletMessage",
-      "Please activate your account to access your wallet.",
-      true
-    );
-    return;
-  }
 
   showMessage("walletMessage", "Loading wallet...");
 
