@@ -507,12 +507,15 @@ console.log("HUSTLEHUB CLIENT EXPOSED:", !!window.hustlehubClient);
                 throw new Error("Your login session has expired. Please log in again.");
               }
 
-              const { data, error } = await client.functions.invoke(
-                "mpesa-stk-push",
-                {
-                  body: { phone_number: phone }
-                }
-              );
+            const { data, error } = await client.functions.invoke(
+  "mpesa-stk-push",
+  {
+    body: { phone_number: phone },
+    headers: {
+      "x-hustlehub-action": "activation-test"
+    }
+  }
+);
 
               if (error) {
                 throw error;
