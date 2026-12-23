@@ -181,7 +181,6 @@ console.log("HUSTLEHUB CLIENT EXPOSED:", !!window.hustlehubClient);
     }
 
     currentProfile = profile;
-currentProfile.is_activated = true; // job seekers join free
 
     // Part 2 will complete the member interface,
     // load jobs and wallet information, and handle admin tools.
