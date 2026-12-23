@@ -23,7 +23,7 @@
   // ---- Job seeker ----
   const seeker = card(`
     <h3>CV review (optional): KSh 100</h3>
-    <p>Get written feedback within 5 days. All jobs are free to view and
+    <p>Get written feedback within 2 days. All jobs are free to view and
       apply for. A review does not guarantee or improve your chance of being
       hired by any listed employer. Leave out ID numbers.</p>
     <form>
