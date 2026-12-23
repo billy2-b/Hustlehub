@@ -38,7 +38,7 @@
       .from("jobs")
       .select("*")
       .eq("status", "draft")
-      .in("id", paid.data.map((p) => p.job_id));
+      .in("id", paid.data.map((p) => p.job_id).filter((id) => !id.includes(":")));
     if (drafts.error) {
       status.textContent = drafts.error.message;
       return;
