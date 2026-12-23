@@ -27,8 +27,11 @@
       apply for. A review does not guarantee or improve your chance of being
       hired by any listed employer. Leave out ID numbers.</p>
     <form>
-      <label>Paste your CV
-        <textarea name="cv" required maxlength="15000" rows="10"></textarea>
+      <label>Upload your CV (PDF or Word, up to 5 MB)
+        <input name="file" type="file" accept=".pdf,.doc,.docx">
+      </label>
+      <label>Or paste your CV
+        <textarea name="cv" maxlength="15000" rows="10"></textarea>
       </label>
       <label>M-Pesa number
         <input name="phone" required placeholder="0712345678" maxlength="10">
@@ -51,6 +54,17 @@
     event.preventDefault();
     const cv = form.elements.cv.value.trim();
     const phone = form.elements.phone.value.trim();
+    const file = form.elements.file.files[0];
+    if (!file && !cv) {
+      status.textContent = "Upload a file or paste your CV.";
+      return;
+    }
+    if (file && (!/\.(pdf|docx?)$/i.test(file.name) || file.size > 5242880)) {
+      status.textContent = "Use a PDF or Word file up to 5 MB.";
+      return;
+    }
+    const signature = cv +
+      (file ? `|${file.name}|${file.size}|${file.lastModified}` : "");
     if (!/^0(7|1)\d{8}$/.test(phone)) {
       status.textContent = "Enter a number starting with 07 or 01.";
       return;
@@ -62,14 +76,21 @@
       const { data: auth } = await client.auth.getUser();
       if (!auth?.user) throw new Error("Please log in first.");
 
-      if (!draft || draft.cv !== cv || draft.user !== auth.user.id) {
+      if (!draft || draft.signature !== signature || draft.user !== auth.user.id) {
+        let path = null;
+        if (file) {
+          const type = file.name.split(".").pop().toLowerCase();
+          path = `${auth.user.id}/${crypto.randomUUID()}.${type}`;
+          const upload = await client.storage.from("cvs").upload(path, file);
+          if (upload.error) throw upload.error;
+        }
         const { data, error } = await client
           .from("cv_reviews")
-          .insert({ cv_text: cv })
+          .insert({ cv_text: cv, cv_path: path })
           .select("id")
           .single();
         if (error) throw error;
-        draft = { id: data.id, cv, user: auth.user.id };
+        draft = { id: data.id, signature, user: auth.user.id };
       }
 
       status.textContent = "Requesting M-Pesa prompt...";
@@ -152,7 +173,7 @@
     }
     const reviews = await client
       .from("cv_reviews")
-      .select("id,cv_text,created_at")
+      .select("id,cv_text,cv_path,created_at")
       .is("feedback", null)
       .in("id", paid.data.map((p) => p.job_id.slice(3)))
       .order("created_at");
@@ -166,7 +187,23 @@
       item.className = "job-card";
       const due = new Date(Date.parse(review.created_at) + 5 * 86400_000);
       line(item, `Due by ${due.toLocaleDateString("en-KE")}`);
-      line(item, review.cv_text);
+      if (review.cv_text) line(item, review.cv_text);
+      if (review.cv_path) {
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "Download CV file";
+        open.addEventListener("click", async () => {
+          const { data, error } = await client.storage
+            .from("cvs")
+            .createSignedUrl(review.cv_path, 60, { download: true });
+          if (error) {
+            note.textContent = error.message;
+            return;
+          }
+          window.location.assign(data.signedUrl);
+        });
+        item.appendChild(open);
+      }
 
       const feedback = document.createElement("textarea");
       feedback.rows = 8;
