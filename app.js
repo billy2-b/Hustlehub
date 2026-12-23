@@ -1013,19 +1013,7 @@ async function loadWallet() {
       if (transactionError) throw transactionError;
 
       const rows = transactions || [];
-const { data: rewardRows, error: rewardError } = await client
-  .from("referral_rewards")
-  .select("amount_kes")
-  .eq("referrer_id", currentUser.id)
-  .eq("status", "credited");
-
-if (rewardError) {
-  console.error("Referral rewards error:", rewardError);
-  throw rewardError;
-}
-      console.log("Referral rewards loaded:", rewardRows);
-const rewards = (rewardRows || [])
-  .reduce((sum, item) => sum + Number(item.amount_kes || 0), 0);
+const rewards = 0;
       const pending = rows
         .filter((item) => item.status === "pending")
         .reduce((sum, item) => sum + Number(item.amount_kes || 0), 0);
