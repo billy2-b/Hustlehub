@@ -1300,20 +1300,43 @@ if (withdrawForm) {
       await finishEnteringMemberArea(data.session.user);
     }
 
-    client.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT" || !session?.user) {
-        showLoggedOut();
-        return;
-      }
+   client.auth.onAuthStateChange((event, session) => {
 
-      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-        // Defer Supabase queries until after this auth callback returns.
-        Promise.resolve().then(async () => {
-          if (currentUser?.id === session.user.id && currentProfile) return;
-          await finishEnteringMemberArea(session.user);
-        });
-      }
+  // HANDLE PASSWORD RECOVERY
+  if (event === "PASSWORD_RECOVERY") {
+    showLoggedOut();
+
+    const loginForm = $("loginForm");
+
+    if (loginForm) {
+      loginForm.hidden = true;
+    }
+
+    const recoveryForm = $("passwordRecoveryForm");
+
+    if (recoveryForm) {
+      recoveryForm.hidden = false;
+    }
+
+    return;
+  }
+
+  // HANDLE LOGOUT
+  if (event === "SIGNED_OUT" || !session?.user) {
+    showLoggedOut();
+    return;
+  }
+
+  // HANDLE NORMAL LOGIN
+  if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
+    Promise.resolve().then(async () => {
+      if (currentUser?.id === session.user.id && currentProfile) return;
+
+      await finishEnteringMemberArea(session.user);
     });
+  }
+
+});
   }
 
   initializeApp().catch((error) => {
