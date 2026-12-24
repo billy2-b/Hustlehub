@@ -401,88 +401,98 @@ if (newPasswordForm) {
   
   const signupForm = $("signupForm");
 
-  if (signupForm) {
-    signupForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
+ 
+if (signupForm) {
+  signupForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      const fullName = $("signupName")?.value.trim();
-      const email = $("signupEmail")?.value.trim();
-      const password = $("signupPassword")?.value;
+    const fullName = $("signupName")?.value.trim();
+    const email = $("signupEmail")?.value.trim();
+    const password = $("signupPassword")?.value;
 
-      if (!fullName || !email || !password) {
+    if (!fullName || !email || !password) {
+      showMessage(
+        "authMessage",
+        "Please fill in all registration fields.",
+        true
+      );
+      return;
+    }
+
+    if (password.length < 8) {
+      showMessage(
+        "authMessage",
+        "Your password must contain at least 8 characters.",
+        true
+      );
+      return;
+    }
+
+    const signupButton = signupForm.querySelector(
+      'button[type="submit"], button:not([type])'
+    );
+
+    if (signupButton) {
+      signupButton.disabled = true;
+      signupButton.textContent = "Creating account...";
+    }
+
+    showMessage("authMessage", "Creating your account...");
+
+    try {
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            full_name: fullName,
+            referral_code: (
+              $("signupReferralCode")?.value || ""
+            ).trim().toUpperCase()
+          },
+          emailRedirectTo: SITE_URL
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session && data.user) {
+        await finishEnteringMemberArea(data.user);
+      } else if (data.user && !data.session) {
+        pendingVerificationEmail = email;
+
+        signupForm.hidden = true;
+        $("emailOtpForm").hidden = false;
+
+        showMessage(
+          "otpMessage",
+          "A confirmation email has been requested. Enter the code if your email contains one."
+        );
+      } else {
         showMessage(
           "authMessage",
-          "Please fill in all registration fields.",
+          "Registration could not be completed. Please try again.",
           true
         );
-
-        return;
       }
 
-      if (password.length < 6) {
-        showMessage(
-          "authMessage",
-          "Your password must contain at least 6 characters.",
-          true
-        );
+    } catch (error) {
+      console.error("Registration error:", error);
 
-        return;
-      }
-
-      const signupButton = signupForm.querySelector(
-        'button[type="submit"], button:not([type])'
+      showMessage(
+        "authMessage",
+        error.message || "Registration failed. Please try again.",
+        true
       );
 
+    } finally {
       if (signupButton) {
-        signupButton.disabled = true;
-        signupButton.textContent = "Creating account...";
+        signupButton.disabled = false;
+        signupButton.textContent = "Register";
       }
-
-      showMessage("authMessage", "Creating your account...");
-
-      try {
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: {
-  data: {
-    full_name: fullName,
-    referral_code: (
-      $("signupReferralCode")?.value || ""
-    ).trim().toUpperCase()
-  },
-  emailRedirectTo: SITE_URL
+    }
+  });
 }
-        });
-
-        if (error) throw error;
-
-        if (data.session && data.user) {
-          await finishEnteringMemberArea(data.user);
-        } else {
-          showMessage(
-            "authMessage",
-            "Registration successful! Check your email to confirm your account."
-          );
-        }
-
-      } catch (error) {
-        console.error("Registration error:", error);
-
-        showMessage(
-          "authMessage",
-          error.message || "Registration failed. Please try again.",
-          true
-        );
-
-      } finally {
-        if (signupButton) {
-          signupButton.disabled = false;
-          signupButton.textContent = "Register";
-        }
-      }
-    });
-  }
 
 // ==========================================
 // EMAIL OTP VERIFICATION
