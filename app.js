@@ -273,6 +273,85 @@ if (forgotPasswordBtn) {
       return;
     }
 
+// ==========================================
+// SAVE NEW PASSWORD
+// ==========================================
+
+const newPasswordForm = $("newPasswordForm");
+
+if (newPasswordForm) {
+  newPasswordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const newPassword = $("newPassword")?.value;
+    const confirmNewPassword = $("confirmNewPassword")?.value;
+    const saveButton = $("saveNewPasswordBtn");
+
+    if (!newPassword || newPassword.length < 8) {
+      showMessage(
+        "passwordRecoveryMessage",
+        "Your password must contain at least 8 characters.",
+        true
+      );
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      showMessage(
+        "passwordRecoveryMessage",
+        "The passwords do not match.",
+        true
+      );
+      return;
+    }
+
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving...";
+    }
+
+    try {
+      const { error } = await client.auth.updateUser({
+        password: newPassword
+      });
+
+      if (error) throw error;
+
+      showMessage(
+        "passwordRecoveryMessage",
+        "Your password has been updated successfully. Please log in again."
+      );
+
+      await client.auth.signOut();
+
+      $("passwordRecoveryForm").hidden = true;
+      $("loginForm").hidden = false;
+
+      newPasswordForm.reset();
+
+      showMessage(
+        "authMessage",
+        "Your password has been changed. You can now log in."
+      );
+
+    } catch (error) {
+      console.error("Password update error:", error);
+
+      showMessage(
+        "passwordRecoveryMessage",
+        error.message || "Could not update your password. Try again.",
+        true
+      );
+
+    } finally {
+      if (saveButton) {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save new password";
+      }
+    }
+  });
+}
+
     forgotPasswordBtn.disabled = true;
     forgotPasswordBtn.textContent = "Sending...";
 
