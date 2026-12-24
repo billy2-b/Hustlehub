@@ -251,7 +251,59 @@ console.log("HUSTLEHUB CLIENT EXPOSED:", !!window.hustlehubClient);
       }
     });
   }
+// ==========================================
+// FORGOT PASSWORD
+// ==========================================
 
+const forgotPasswordBtn = $("forgotPasswordBtn");
+
+if (forgotPasswordBtn) {
+  forgotPasswordBtn.addEventListener("click", async () => {
+
+    const email = $("loginEmail")?.value.trim();
+
+    if (!email) {
+      showMessage(
+        "authMessage",
+        "Enter your email address first.",
+        true
+      );
+
+      $("loginEmail")?.focus();
+      return;
+    }
+
+    forgotPasswordBtn.disabled = true;
+    forgotPasswordBtn.textContent = "Sending...";
+
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo: "https://billy2-b.github.io/Hustlehub/"
+        }
+      );
+
+      if (error) throw error;
+
+      showMessage(
+        "authMessage",
+        "If an account exists with this email, a password reset link will be sent."
+      );
+
+    } catch (error) {
+      showMessage(
+        "authMessage",
+        error.message || "Could not send reset email.",
+        true
+      );
+
+    } finally {
+      forgotPasswordBtn.disabled = false;
+      forgotPasswordBtn.textContent = "Forgot password?";
+    }
+  });
+}
   // ==========================================
   // 7. REGISTRATION FORM
   // ==========================================
