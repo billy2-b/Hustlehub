@@ -1457,68 +1457,100 @@ if (withdrawForm) {
   // 16. STARTUP AND SESSION RESTORATION
   // ==========================================
 
-  async function initializeApp() {
-    showLoggedOut();
+ 
+async function initializeApp() {
 
-    const { data, error } = await client.auth.getSession();
+  showLoggedOut();
 
-    if (error) {
-      console.error("Session check error:", error);
-      showMessage("authMessage", "Could not check your login. Refresh the page.", true);
+  // Detect password recovery links
+  const isRecoveryLink =
+    window.location.hash.includes("type=recovery") ||
+    new URLSearchParams(window.location.search).get("type") === "recovery";
+
+  let isPasswordRecovery = isRecoveryLink;
+
+  // Register the authentication listener FIRST
+  client.auth.onAuthStateChange((event, session) => {
+
+    // HANDLE PASSWORD RECOVERY
+    if (event === "PASSWORD_RECOVERY") {
+      isPasswordRecovery = true;
+
+      showLoggedOut();
+
+      $("loginForm").hidden = true;
+      $("passwordRecoveryForm").hidden = false;
+
       return;
     }
 
-    if (data.session?.user) {
-      await finishEnteringMemberArea(data.session.user);
+    // HANDLE LOGOUT
+    if (event === "SIGNED_OUT") {
+      isPasswordRecovery = false;
+      showLoggedOut();
+      return;
     }
 
-   client.auth.onAuthStateChange((event, session) => {
+    // HANDLE NORMAL LOGIN
+    if (
+      (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
+      session?.user
+    ) {
+      if (isPasswordRecovery) {
+        showLoggedOut();
+        $("loginForm").hidden = true;
+        $("passwordRecoveryForm").hidden = false;
+        return;
+      }
 
-  // HANDLE PASSWORD RECOVERY
-  if (event === "PASSWORD_RECOVERY") {
-    showLoggedOut();
+      Promise.resolve().then(async () => {
+        if (currentUser?.id === session.user.id && currentProfile) {
+          return;
+        }
 
-    const loginForm = $("loginForm");
-
-    if (loginForm) {
-      loginForm.hidden = true;
+        await finishEnteringMemberArea(session.user);
+      });
     }
 
-    const recoveryForm = $("passwordRecoveryForm");
+  });
 
-    if (recoveryForm) {
-      recoveryForm.hidden = false;
-    }
+  // Check existing session AFTER registering listener
+  const { data, error } = await client.auth.getSession();
 
-    return;
-  }
-
-  // HANDLE LOGOUT
-  if (event === "SIGNED_OUT" || !session?.user) {
-    showLoggedOut();
-    return;
-  }
-
-  // HANDLE NORMAL LOGIN
-  if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-    Promise.resolve().then(async () => {
-      if (currentUser?.id === session.user.id && currentProfile) return;
-
-      await finishEnteringMemberArea(session.user);
-    });
-  }
-
-});
-  }
-
-  initializeApp().catch((error) => {
-    console.error("HUSTLEHUB startup error:", error);
+  if (error) {
+    console.error("Session check error:", error);
 
     showMessage(
       "authMessage",
-      "HUSTLEHUB could not start. Refresh the page and try again.",
+      "Could not check your login. Refresh the page.",
       true
     );
+
+    return;
+  }
+
+  if (isPasswordRecovery) {
+    showLoggedOut();
+    $("loginForm").hidden = true;
+    $("passwordRecoveryForm").hidden = false;
+    return;
+  }
+
+  if (data.session?.user) {
+    await finishEnteringMemberArea(data.session.user);
+  }
+}
+
+initializeApp().catch((error) => {
+  console.error("HUSTLEHUB startup error:", error);
+
+  showMessage(
+    "authMessage",
+    "HUSTLEHUB could not start. Refresh the page and try again.",
+    true
+  );
+});
+
   // LEGAL DOCUMENT VISIBILITY
 const privacyPolicy = document.getElementById("privacyPolicy");
 const termsConditions = document.getElementById("termsConditions");
