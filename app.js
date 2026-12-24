@@ -484,6 +484,89 @@ if (newPasswordForm) {
     });
   }
 
+// ==========================================
+// EMAIL OTP VERIFICATION
+// ==========================================
+
+let pendingVerificationEmail = "";
+
+const verifyOtpForm = $("verifyOtpForm");
+
+if (verifyOtpForm) {
+  verifyOtpForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const token = $("signupOtp")?.value.trim();
+    const email = pendingVerificationEmail;
+
+    if (!email) {
+      showMessage(
+        "otpMessage",
+        "Please register again to request a verification code.",
+        true
+      );
+      return;
+    }
+
+    if (!/^\d{6}$/.test(token || "")) {
+      showMessage(
+        "otpMessage",
+        "Enter the six-digit verification code.",
+        true
+      );
+      return;
+    }
+
+    const verifyButton = verifyOtpForm.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (verifyButton) {
+      verifyButton.disabled = true;
+      verifyButton.textContent = "Verifying...";
+    }
+
+    try {
+      const { data, error } = await client.auth.verifyOtp({
+        email,
+        token,
+        type: "signup"
+      });
+
+      if (error) throw error;
+
+      if (!data.user) {
+        throw new Error("Email verification could not be completed.");
+      }
+
+      pendingVerificationEmail = "";
+
+      $("emailOtpForm").hidden = true;
+      showMessage(
+        "authMessage",
+        "Email verified successfully. Welcome to HUSTLEHUB!"
+      );
+
+      await finishEnteringMemberArea(data.user);
+
+    } catch (error) {
+      console.error("OTP verification error:", error);
+
+      showMessage(
+        "otpMessage",
+        error.message || "Verification failed. Check your code and try again.",
+        true
+      );
+
+    } finally {
+      if (verifyButton) {
+        verifyButton.disabled = false;
+        verifyButton.textContent = "Verify email";
+      }
+    }
+  });
+}
+
   // ==========================================
   // 8. LOGOUT BUTTON
   // ==========================================
