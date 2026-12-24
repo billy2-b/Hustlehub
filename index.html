@@ -534,7 +534,48 @@
   </p>
 
 </section>
+<!-- PASSWORD RECOVERY FORM -->
+<section id="passwordRecoveryForm" class="card" hidden>
+  <h2>Reset your password</h2>
+  <p class="muted">Enter and confirm your new password.</p>
 
+  <form id="newPasswordForm">
+    <div class="form-group">
+      <label for="newPassword">New password</label>
+      <input
+        id="newPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="confirmNewPassword">Confirm new password</label>
+      <input
+        id="confirmNewPassword"
+        type="password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      >
+    </div>
+
+    <button
+      class="btn btn-primary"
+      id="saveNewPasswordBtn"
+      type="submit"
+    >
+      Save new password
+    </button>
+  </form>
+
+  <p id="passwordRecoveryMessage"
+     class="message"
+     role="status"
+     aria-live="polite"></p>
+</section>
       <div id="authForms" class="auth-grid">
 
         <!-- LOGIN -->
