@@ -135,10 +135,10 @@ console.log("HUSTLEHUB CLIENT EXPOSED:", !!window.hustlehubClient);
     setHidden("adminSection", true);
 
     // Hide member-only pages when logged out.
-    setHidden("walletSection", true);
-    setHidden("jobs", true);
-    setHidden("supportSection", true);
-
+   setHidden("walletSection", true);
+setHidden("careerCentreSection", true);
+setHidden("jobs", true);
+setHidden("supportSection", true);
     showMessage("authMessage", "");
   }
 
