@@ -1504,31 +1504,15 @@ async function initializeApp() {
 
   showLoggedOut();
 
-  // Detect password recovery links
-  const isRecoveryLink =
-    window.location.hash.includes("type=recovery") ||
-    new URLSearchParams(window.location.search).get("type") === "recovery";
-
-  let isPasswordRecovery = isRecoveryLink;
+ 
 
   // Register the authentication listener FIRST
   client.auth.onAuthStateChange((event, session) => {
 
-    // HANDLE PASSWORD RECOVERY
-    if (event === "PASSWORD_RECOVERY") {
-      isPasswordRecovery = true;
-
-      showLoggedOut();
-
-      $("loginForm").hidden = true;
-      $("passwordRecoveryForm").hidden = false;
-
-      return;
-    }
+   
 
     // HANDLE LOGOUT
     if (event === "SIGNED_OUT") {
-      isPasswordRecovery = false;
       showLoggedOut();
       return;
     }
@@ -1538,13 +1522,7 @@ async function initializeApp() {
       (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
       session?.user
     ) {
-      if (isPasswordRecovery) {
-        showLoggedOut();
-        $("loginForm").hidden = true;
-        $("passwordRecoveryForm").hidden = false;
-        return;
-      }
-
+     
       Promise.resolve().then(async () => {
         if (currentUser?.id === session.user.id && currentProfile) {
           return;
@@ -1568,13 +1546,6 @@ async function initializeApp() {
       true
     );
 
-    return;
-  }
-
-  if (isPasswordRecovery) {
-    showLoggedOut();
-    $("loginForm").hidden = true;
-    $("passwordRecoveryForm").hidden = false;
     return;
   }
 
@@ -1623,7 +1594,6 @@ document.querySelectorAll(
     }
   });
 });
-  });
 
   // ==========================================
   // END OF HUSTLEHUB APP.JS
