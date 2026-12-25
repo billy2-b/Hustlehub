@@ -277,15 +277,89 @@ if (forgotPasswordBtn) {
 // SAVE NEW PASSWORD
 // ==========================================
 
-const newPasswordForm = $("newPasswordForm");
 
-if (newPasswordForm) {
-  newPasswordForm.addEventListener("submit", async (event) => {
+    // ==========================================
+// PASSWORD RECOVERY USING SIX-DIGIT OTP
+// ==========================================
+
+let pendingRecoveryEmail = "";
+
+const forgotPasswordBtn = $("forgotPasswordBtn");
+
+if (forgotPasswordBtn) {
+  forgotPasswordBtn.addEventListener("click", async () => {
+    const email = $("loginEmail")?.value.trim();
+
+    if (!email) {
+      showMessage("authMessage", "Enter your email address first.", true);
+      $("loginEmail")?.focus();
+      return;
+    }
+
+    forgotPasswordBtn.disabled = true;
+    forgotPasswordBtn.textContent = "Sending code...";
+
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email);
+
+      if (error) throw error;
+
+      pendingRecoveryEmail = email;
+
+      $("loginForm").hidden = true;
+      $("passwordRecoveryForm").hidden = false;
+
+      showMessage(
+        "passwordRecoveryMessage",
+        "A six-digit recovery code has been sent to your email."
+      );
+
+    } catch (error) {
+      console.error("Recovery email error:", error);
+
+      showMessage(
+        "authMessage",
+        error.message || "Could not send recovery code.",
+        true
+      );
+
+    } finally {
+      forgotPasswordBtn.disabled = false;
+      forgotPasswordBtn.textContent = "Forgot password?";
+    }
+  });
+}
+
+// VERIFY RECOVERY CODE AND UPDATE PASSWORD
+
+const recoveryOtpForm = $("recoveryOtpForm");
+
+if (recoveryOtpForm) {
+  recoveryOtpForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
+    const token = $("recoveryOtp")?.value.trim();
     const newPassword = $("newPassword")?.value;
-    const confirmNewPassword = $("confirmNewPassword")?.value;
-    const saveButton = $("saveNewPasswordBtn");
+    const confirmPassword = $("confirmNewPassword")?.value;
+    const button = $("recoveryOtpBtn");
+
+    if (!pendingRecoveryEmail) {
+      showMessage(
+        "passwordRecoveryMessage",
+        "Request a new recovery code first.",
+        true
+      );
+      return;
+    }
+
+    if (!/^\d{6}$/.test(token || "")) {
+      showMessage(
+        "passwordRecoveryMessage",
+        "Enter the six-digit recovery code.",
+        true
+      );
+      return;
+    }
 
     if (!newPassword || newPassword.length < 8) {
       showMessage(
@@ -296,7 +370,7 @@ if (newPasswordForm) {
       return;
     }
 
-    if (newPassword !== confirmNewPassword) {
+    if (newPassword !== confirmPassword) {
       showMessage(
         "passwordRecoveryMessage",
         "The passwords do not match.",
@@ -305,81 +379,49 @@ if (newPasswordForm) {
       return;
     }
 
-    if (saveButton) {
-      saveButton.disabled = true;
-      saveButton.textContent = "Saving...";
-    }
+    button.disabled = true;
+    button.textContent = "Verifying...";
 
     try {
-      const { error } = await client.auth.updateUser({
+      const { error: verifyError } = await client.auth.verifyOtp({
+        email: pendingRecoveryEmail,
+        token: token,
+        type: "recovery"
+      });
+
+      if (verifyError) throw verifyError;
+
+      const { error: updateError } = await client.auth.updateUser({
         password: newPassword
       });
 
-      if (error) throw error;
+      if (updateError) throw updateError;
 
-      showMessage(
-        "passwordRecoveryMessage",
-        "Your password has been updated successfully. Please log in again."
-      );
+      pendingRecoveryEmail = "";
 
       await client.auth.signOut();
 
+      recoveryOtpForm.reset();
       $("passwordRecoveryForm").hidden = true;
       $("loginForm").hidden = false;
 
-      newPasswordForm.reset();
-
       showMessage(
         "authMessage",
-        "Your password has been changed. You can now log in."
+        "Your password has been changed successfully. You can now log in."
       );
 
     } catch (error) {
-      console.error("Password update error:", error);
+      console.error("Password recovery error:", error);
 
       showMessage(
         "passwordRecoveryMessage",
-        error.message || "Could not update your password. Try again.",
+        error.message || "Recovery failed. Check your code and try again.",
         true
       );
 
     } finally {
-      if (saveButton) {
-        saveButton.disabled = false;
-        saveButton.textContent = "Save new password";
-      }
-    }
-  });
-}
-
-    forgotPasswordBtn.disabled = true;
-    forgotPasswordBtn.textContent = "Sending...";
-
-    try {
-      const { error } = await client.auth.resetPasswordForEmail(
-        email,
-        {
-          redirectTo: "https://billy2-b.github.io/Hustlehub/"
-        }
-      );
-
-      if (error) throw error;
-
-      showMessage(
-        "authMessage",
-        "a password rest link have been sent to your email"
-      );
-
-    } catch (error) {
-      showMessage(
-        "authMessage",
-        error.message || "Could not send reset email.",
-        true
-      );
-
-    } finally {
-      forgotPasswordBtn.disabled = false;
-      forgotPasswordBtn.textContent = "Forgot password?";
+      button.disabled = false;
+      button.textContent = "Verify code and reset password";
     }
   });
 }
