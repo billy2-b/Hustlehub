@@ -251,33 +251,7 @@ console.log("HUSTLEHUB CLIENT EXPOSED:", !!window.hustlehubClient);
       }
     });
   }
-// ==========================================
-// FORGOT PASSWORD
-// ==========================================
-
-const forgotPasswordBtn = $("forgotPasswordBtn");
-
-if (forgotPasswordBtn) {
-  forgotPasswordBtn.addEventListener("click", async () => {
-
-    const email = $("loginEmail")?.value.trim();
-
-    if (!email) {
-      showMessage(
-        "authMessage",
-        "Enter your email address first.",
-        true
-      );
-
-      $("loginEmail")?.focus();
-      return;
-    }
-
-// ==========================================
-// SAVE NEW PASSWORD
-// ==========================================
-
-
+  
     // ==========================================
 // PASSWORD RECOVERY USING SIX-DIGIT OTP
 // ==========================================
