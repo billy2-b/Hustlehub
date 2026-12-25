@@ -691,13 +691,12 @@ showPage("homeDashboard");
  function showPage(targetId) {
 
 
-  const memberPages = [
-    "homeDashboard",
-    "walletSection",
-    "jobs",
-    "supportSection"
-  ];
-
+ const memberPages = [
+  "homeDashboard",
+  "careerCentreSection",
+  "jobs",
+  "supportSection"
+];
   memberPages.forEach((id) => {
     setHidden(id, id !== targetId);
   });
