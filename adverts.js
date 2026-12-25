@@ -20,7 +20,9 @@
     new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Nairobi" });
 
   // ---- Display areas ----
-  const areas = [home, jobs].map((page) => element("section", "", page));
+const areas = [document.getElementById("careerCentreSection")]
+  .filter(Boolean)
+  .map((page) => element("section", "", page));
 
   const banner = (advert, parent) => {
     const card = element("div", "", parent);
