@@ -367,7 +367,7 @@ if (newPasswordForm) {
 
       showMessage(
         "authMessage",
-        "If an account exists with this email, a password reset link will be sent."
+        "a password rest link have been sent to your email"
       );
 
     } catch (error) {
